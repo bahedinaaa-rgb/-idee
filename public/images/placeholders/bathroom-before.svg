@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="hsl(190,10%,22%)"/>
+      <stop offset="100%" stop-color="hsl(190,8%,14%)"/>
+    </linearGradient>
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.06 0"/></filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <rect width="1200" height="800" filter="url(#n)"/>
+  <line x1="1127" y1="164" x2="1088" y2="122" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="1155" y1="32" x2="1144" y2="58" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="463" y1="60" x2="560" y2="154" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="731" y1="248" x2="656" y2="290" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="999" y1="756" x2="912" y2="826" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="307" y1="624" x2="288" y2="722" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="95" y1="492" x2="104" y2="418" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="363" y1="360" x2="320" y2="314" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="151" y1="548" x2="176" y2="450" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="1139" y1="256" x2="1072" y2="306" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="447" y1="124" x2="408" y2="42" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="1195" y1="472" x2="1184" y2="538" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="23" y1="340" x2="-40" y2="354" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/><line x1="1011" y1="208" x2="1056" y2="290" stroke="hsl(190,8%,30%)" stroke-width="1.5" opacity="0.6"/>
+  <text x="48" y="752" font-family="Georgia, serif" font-size="22" fill="hsl(190,10%,55%)" letter-spacing="4">BEFORE</text>
+</svg>
