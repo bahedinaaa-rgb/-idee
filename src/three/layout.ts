@@ -12,7 +12,7 @@ export const CORRIDOR_HEIGHT = 3.3;
 export const ZONE_DEPTH = 9;
 export const ENTRANCE_Z = 14;
 export const FIRST_ROOM_Z = 0;
-export const CAMERA_OFFSET_Z = 3;
+export const CAMERA_OFFSET_Z = 3.8;
 
 export interface RoomZone {
   key: string;
