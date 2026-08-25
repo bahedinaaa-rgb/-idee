@@ -2,15 +2,20 @@
 
 Headless-generated Blender source for the Jack Decoration cinematic
 experience: a grey-box block-out of the full corridor + all nine rooms,
-built to the exact same measurements as `src/three/layout.ts` so it can be
-exported straight into `public/models/` and eventually replace the
-procedural Three.js geometry in `src/three/rooms/*.tsx`.
+built to the exact same measurements as `src/three/layout.ts`. The
+exported `.glb` files in `public/models/` are **loaded live by the app**
+(see `src/three/rooms/*.tsx` and `public/models/README.md`) — this is not
+just a future-facing placeholder, it's the actual current source of most
+of the room geometry on screen.
 
 ## Files
 
 - `build_house.py` — builds the scene from scratch (in Blender's own
   Python/`bpy`), saves `jack_decoration_house.blend`, and exports
-  `public/models/house.glb` plus a handful of per-room `.glb` files.
+  `public/models/house.glb` (everything, for reference) plus one
+  props-only `.glb` per room (`painting.glb`, `kitchen.glb`,
+  `bathroom.glb`, `flooring.glb`, `tiling.glb`, `joinery.glb`,
+  `plastering.glb`, `maintenance.glb`, `renovation.glb`).
 - `render_preview.py` — opens the saved `.blend` and renders a few Eevee
   stills purely for visual QA (not part of the asset pipeline; it
   temporarily boosts the scene's authored low-key lighting so shapes are
@@ -61,11 +66,20 @@ there's no build-time check that they match.
 
 ## Current state vs. next step
 
-Every room is a faithful but simplified stand-in for its
-`src/three/rooms/*.tsx` counterpart (the shell — floor, side walls, a
-doorway divider — plus that room's two or three signature props, not
-every small object). This is intentionally a starting point: open
-`jack_decoration_house.blend`, replace primitives with real modelling
-room by room, and re-export. See `public/models/README.md` for how the
-exported `.glb` files are meant to make their way back into the running
-app via `useGLTF`.
+Every room's props (paint cans, kitchen cabinets and taps, bathroom
+fixtures, flooring samples, a tile grid, a door and shelving, a plaster
+trowel/bucket, a ladder and toolbox) are real, named Blender objects
+exported per room — this is not a single "signature prop" stand-in
+anymore, it's the actual furniture set the app renders. The floor, side
+walls and doorway dividers stay procedural in the app (`RoomShell.tsx`,
+`DividerWall.tsx`) rather than being exported, so they're not duplicated
+between every room's GLB and the shared shell.
+
+This is still a grey-box stage: primitive boxes/cylinders/planes, not
+final modelling or textures. Open `jack_decoration_house.blend`, replace
+primitives with real modelling room by room (working inside each
+`Room_<key>_Props` collection, keeping object names stable), and
+re-export — see `public/models/README.md` for exactly how the exported
+`.glb` files are consumed by `GLTFRoomBase` in the running app, including
+which nodes it looks up by name for the before/after reveal walls and the
+interactive colour swatches.

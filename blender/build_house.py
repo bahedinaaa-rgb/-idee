@@ -187,10 +187,13 @@ def add_box(name, size, pos_three, collection, hex_color, roughness=0.6, metalli
 
 
 def add_cylinder(name, radius, height, pos_three, collection, hex_color, roughness=0.5, metallic=0.2, rot_x_deg=0, rot_z_deg=0):
+    """rot_x_deg=0 stands the cylinder upright (its axis along three.js Y /
+    Blender Z), matching an unrotated <cylinderGeometry> in three.js.
+    rot_x_deg=90 tips it to lie flat (axis along three.js -Z / Blender Y)."""
     bpy.ops.mesh.primitive_cylinder_add(radius=radius, depth=height, location=to_blender(*pos_three))
     obj = bpy.context.active_object
     obj.name = name
-    obj.rotation_euler = (math.radians(90 + rot_x_deg), 0, math.radians(rot_z_deg))
+    obj.rotation_euler = (math.radians(rot_x_deg), 0, math.radians(rot_z_deg))
     obj.data.materials.append(get_material(hex_color, roughness, metallic))
     link_only(obj, collection)
     return obj
@@ -226,6 +229,28 @@ def add_sphere(name, radius, pos_three, collection, hex_color, roughness=0.2, me
     obj.data.materials.append(get_material(hex_color, roughness, metallic))
     link_only(obj, collection)
     return obj
+
+
+def add_tap(name, pos_three, collection, hex_color="#c9c8c4", height=0.22, reach=0.16):
+    """A simple L-shaped tap/faucet: a vertical riser + a horizontal spout,
+    both thin metallic cylinders, sharing one origin point."""
+    riser = add_cylinder(
+        f"{name}_Riser", 0.014, height, (pos_three[0], pos_three[1] + height / 2, pos_three[2]),
+        collection, hex_color, roughness=0.2, metallic=0.9,
+    )
+    spout = add_cylinder(
+        f"{name}_Spout", 0.012, reach, (pos_three[0], pos_three[1] + height, pos_three[2] + reach / 2),
+        collection, hex_color, roughness=0.2, metallic=0.9, rot_x_deg=90,
+    )
+    return riser, spout
+
+
+def add_handle(name, pos_three, collection, hex_color=None, length=0.12, rot_z_deg=0):
+    """A small horizontal cabinet/door handle bar."""
+    return add_cylinder(
+        name, 0.012, length, pos_three, collection,
+        hex_color or PALETTE["gold"], roughness=0.25, metallic=0.7, rot_x_deg=90, rot_z_deg=rot_z_deg,
+    )
 
 
 def add_point_light(name, pos_three, collection, energy=200, color=(1.0, 0.95, 0.85)):
@@ -441,11 +466,18 @@ def build_kitchens(z, coll):
     worktop = "#e9e3d6"
     add_box("Kitchen_BaseRun", (3.6, 0.9, 0.7), (0, 0.45, z + 1), coll, cabinet, roughness=0.45, metallic=0.1)
     add_box("Kitchen_Worktop", (3.7, 0.06, 0.78), (0, 0.95, z + 1), coll, worktop, roughness=0.25)
+    # sink + hob cut into the worktop, and a tap behind the sink
+    add_box("Kitchen_Sink", (0.6, 0.05, 0.4), (0.8, 0.97, z + 1), coll, "#12141a", roughness=0.2, metallic=0.6)
+    add_box("Kitchen_Hob", (0.55, 0.02, 0.45), (-0.9, 0.98, z + 1), coll, "#0c0c0e", roughness=0.15, metallic=0.7)
+    add_tap("Kitchen_Tap", (0.8, 0.98, z + 0.75), coll)
     for i, x in enumerate((-1.2, 0, 1.2)):
         add_box(f"Kitchen_WallCabinet_{i}", (1.0, 0.7, 0.35), (x, 2.35, z + 1.3), coll, cabinet, roughness=0.45, metallic=0.1)
+        add_handle(f"Kitchen_WallCabinet_{i}_Handle", (x, 2.05, z + 1.13), coll, rot_z_deg=90)
     add_plane("Kitchen_Splashback", 3.6, 0.55, (0, 1.6, z + 1.35), coll, "#d8d3c6", facing="z")
     add_box("Kitchen_Island", (2.2, 0.9, 1.0), (0, 0.45, z - 1.6), coll, cabinet, roughness=0.45, metallic=0.1)
     add_box("Kitchen_IslandTop", (2.3, 0.06, 1.08), (0, 0.95, z - 1.6), coll, worktop, roughness=0.25)
+    for i, x in enumerate((-0.6, 0.6)):
+        add_handle(f"Kitchen_Island_Handle_{i}", (x, 0.65, z - 1.15), coll, rot_z_deg=90)
     for i, x in enumerate((-0.5, 0.5)):
         add_cylinder(f"Kitchen_Pendant_{i}", 0.18, 0.22, (x, 3.4, z - 1.6), coll, PALETTE["gold"], roughness=0.3, metallic=0.6)
 
@@ -456,10 +488,13 @@ def build_bathrooms(z, coll):
     add_box("Bathroom_VanityBase", (1.3, 0.5, 0.5), (-1.4, 0.25, z + 2), coll, "#3a3a3e", roughness=0.5)
     add_box("Bathroom_VanityTop", (1.3, 0.08, 0.55), (-1.4, 0.5, z + 2), coll, PALETTE["charcoal"], roughness=0.3, metallic=0.2)
     add_cylinder("Bathroom_Sink", 0.24, 0.08, (-1.4, 0.56, z + 2), coll, "#f5f4ef", roughness=0.15)
+    add_tap("Bathroom_Tap", (-1.4, 0.6, z + 1.85), coll, height=0.18, reach=0.12)
     add_plane("Bathroom_Mirror", 0.7, 0.9, (-1.4, 1.5, z + 2.3), coll, "#8fa5ab", roughness=0.05, metallic=0.6, facing="z")
     add_box("Bathroom_ToiletBase", (0.42, 0.42, 0.55), (1.1, 0.22, z + 2.2), coll, "#f2f1ec", roughness=0.2)
     add_box("Bathroom_ToiletTank", (0.42, 0.28, 0.16), (1.1, 0.55, z + 2.4), coll, "#f2f1ec", roughness=0.2)
     add_plane("Bathroom_ShowerGlass", 1.0, 2.0, (1.1, 1.2, z - 1.6), coll, "#bcd4d6", roughness=0.05, facing="z")
+    add_cylinder("Bathroom_ShowerHead", 0.08, 0.02, (1.1, 2.15, z - 1.9), coll, "#c9c8c4", roughness=0.2, metallic=0.8)
+    add_cylinder("Bathroom_ShowerArm", 0.014, 0.3, (1.1, 2.15, z - 2.0), coll, "#c9c8c4", roughness=0.2, metallic=0.8, rot_x_deg=90)
 
 
 def build_flooring(z, coll):
@@ -585,9 +620,11 @@ def build_all():
     build_shell(root)
 
     for zone in ZONES:
-        coll = get_or_create_collection(f"Room_{zone['key']}", root)
-        build_room_shell(zone, coll)
-        ROOM_BUILDERS[zone["key"]](zone["centerZ"], coll)
+        room_coll = get_or_create_collection(f"Room_{zone['key']}", root)
+        shell_coll = get_or_create_collection(f"Room_{zone['key']}_Shell", room_coll)
+        props_coll = get_or_create_collection(f"Room_{zone['key']}_Props", room_coll)
+        build_room_shell(zone, shell_coll)
+        ROOM_BUILDERS[zone["key"]](zone["centerZ"], props_coll)
 
     bpy.context.view_layer.update()
 
@@ -630,16 +667,24 @@ def main():
     export_glb(os.path.join(MODELS_DIR, "house.glb"))
     print("Exported house.glb")
 
+    # Props-only exports (no floor/walls/light -- the app keeps its own
+    # procedural RoomShell for those, uniform across every room, so a
+    # loaded GLB only needs to contribute the room-specific furniture).
     room_to_file = {
+        "painting": "painting.glb",
         "kitchens": "kitchen.glb",
         "bathrooms": "bathroom.glb",
         "flooring": "flooring.glb",
+        "tiling": "tiling.glb",
         "joinery": "joinery.glb",
+        "plastering": "plastering.glb",
+        "maintenance": "maintenance.glb",
+        "renovation": "renovation.glb",
     }
     for room_key, filename in room_to_file.items():
         export_glb(
             os.path.join(MODELS_DIR, filename),
-            collection_names=[f"Room_{room_key}"],
+            collection_names=[f"Room_{room_key}_Props"],
         )
         print(f"Exported {filename}")
 
